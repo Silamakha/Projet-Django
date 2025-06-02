@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil | Bon Appétit{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h2 class="mb-4 text-center">Nos Menus</h2>
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for menu in menus %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <!-- Image du menu -->
+            <img src="{{ menu.image.url }}" class="card-img-top" alt="{{ menu.nom }}">
+          <!-- Contenu -->
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ menu.nom }}</h5>
+            <p class="card-text text-muted small mb-1">{{ menu.categorie.nom }}</p>
+            <p class="card-text">{{ menu.description|truncatechars:80 }}</p>
+            <div class="mt-auto">
+              <p class="fw-bold text-danger">{{ menu.prix }} FCFA</p>
+              <a href="" class="btn btn-outline-primary w-100">
+                Voir Détails
+              </a>
+              <a href="" class="btn btn-outline-primary w-100">
+                Ajouter panier
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-center">
+        <p class="text-muted">Aucun menu disponible pour le moment.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
