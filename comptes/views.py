@@ -1,1 +1,101 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib.auth import login, authenticate, logout
+from django.contrib import messages
+from .forms import ParametresForm, CustomPasswordChangeForm 
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from .decorators import gestionnaire_required  
+
+from .models import Utilisateur
+from .forms import LoginForm
+
+
+
+
+def register(request):
+    if request.method == 'POST':
+        email = request.POST['email']
+        tel = request.POST['tel']
+        nom = request.POST['nom']
+        prenom = request.POST['prenom']
+        mot_de_passe = request.POST['mot_de_passe']
+
+        if Utilisateur.objects.filter(email=email).exists():
+            messages.error(request, "Cet email est déjà utilisé.")
+        else:
+            user = Utilisateur.objects.create_user(
+                email=email,
+                nom=nom,
+                prenom=prenom,
+                tel=tel,
+                password=mot_de_passe,  # hashé automatiquement
+                role='client'
+            )
+            login(request, user)
+            messages.success(request, "Inscription réussie, bienvenue !")
+            return redirect('accueil')
+
+    return render(request, 'register.html')
+
+
+def login_view(request):
+    form = LoginForm()
+    if request.method == 'POST':
+        form = LoginForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data['email']
+            password = form.cleaned_data['password']
+            user = authenticate(request, email=email, password=password)
+            if user is not None:
+                login(request, user)
+                
+                if user.role == 'gestionnaire':
+                    return redirect('accueil_gestionnaire')
+                else:
+                    return redirect('accueil')
+            else:
+                form.add_error(None, "Identifiants invalides.")
+    return render(request, 'login.html', {'form': form})
+
+
+
+
+def logout_view(request):
+    logout(request)
+    return redirect('accueil')
+
+
+@login_required
+def parametres_utilisateur(request):
+    if request.method == 'POST':
+        form = ParametresForm(request.POST, instance=request.user)
+        mdp_form = CustomPasswordChangeForm(user=request.user, data=request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Les coordonnées ont été mises à jour.")
+        else:
+            messages.error(request, "Veuillez corriger les champs de coordonnées.")
+        
+        if request.POST.get('old_password'):  # On vérifie que l'utilisateur a demandé le changement de mot de passe
+            if mdp_form.is_valid():
+                mdp_form.save()
+                update_session_auth_hash(request, mdp_form.user)  # garde l'utilisateur connecté
+                messages.success(request, "Le mot de passe a été changé.")
+            else:
+                messages.error(request, "Veuillez corriger le mot de passe.")
+    else:
+        form = ParametresForm(instance=request.user)
+        mdp_form = CustomPasswordChangeForm(user=request.user)
+
+    return render(request, 'parametres.html', {
+        'form': form,
+        'mdp_form': mdp_form
+    })
+
+
+@login_required
+@gestionnaire_required
+def accueil_gestionnaire(request):
+    """Page d'accueil du gestionnaire."""
+    return render(request, 'accueil_gestionnaire.html')

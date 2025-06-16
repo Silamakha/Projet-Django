@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Paramètres{% endblock %}
+
+{% block content %}
+
+<div class="param-section">
+  <div class="form-wrapper">
+    <div class="return-link">
+      <a href="{% url 'accueil' %}" class="btn btn-outline-light">
+        <i class="bi bi-arrow-left"></i> Retour au Restaurant
+      </a>
+    </div>
+
+    <div class="text-center mb-3">
+      <img src="{% static 'images/logo.png' %}" width="80" alt="Logo">
+    </div>
+
+    <h2 class="text-center mb-4 fw-bold">Paramètres du compte</h2>
+
+    {% if messages %}
+      <div class="container mt-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-floating mb-2 text-dark">
+        <input type="email" name="email" id="email" class="form-control" placeholder="Adresse e-mail" value="{{ form.instance.email }}">
+        <label for="email">Adresse e-mail</label>
+      </div>
+
+      <div class="form-floating mb-2 text-dark">
+        <input type="text" name="tel" id="tel" class="form-control" placeholder="Téléphone" value="{{ form.instance.tel }}">
+        <label for="tel">Téléphone</label>
+      </div>
+
+      <h5 class="text-warning mt-4">Changer le mot de passe </h5>
+
+      <div class="form-floating mb-2 text-dark">
+        <input type="password" name="old_password" id="old_pass" class="form-control" placeholder="Ancien mot de passe">
+        <label for="old_pass">Ancien mot de passe</label>
+      </div>
+
+      <div class="form-floating mb-2 text-dark">
+        <input type="password" name="new_password1" id="new_pass1" class="form-control" placeholder="Nouveau mot de passe">
+        <label for="new_pass1">Nouveau mot de passe</label>
+      </div>
+
+      <div class="form-floating mb-2 text-dark">
+        <input type="password" name="new_password2" id="new_pass2" class="form-control" placeholder="Confirmer le mot de passe">
+        <label for="new_pass2">Confirmer le mot de passe</label>
+      </div>
+
+      <button type="submit" class="btn btn-warning w-100 fw-bold">
+        <i class="bi bi-arrow-up-circle"></i> Mettre à jour
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

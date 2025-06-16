@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Supprimer Menu</h2>
+<p>Êtes-vous sûr de vouloir supprimer le menu "{{ menu.nom }}" ? </p>
+
+<form method="post">
+  {% csrf_token %}
+  <input type="submit" class="btn btn-danger" value="Oui, supprimer">
+  <a class="btn btn-warning" href="{% url 'lister_menu' %}">Non, annuler</a>
+</form>
+{% endblock %}

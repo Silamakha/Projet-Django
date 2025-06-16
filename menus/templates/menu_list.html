@@ -1,0 +1,44 @@
+{% for menu in menus %}
+  <div class="col menu-item {% if forloop.counter > 9 %}d-none{% endif %}" data-name="{{ menu.nom|lower }}">
+    <div class="card h-100 border-0 shadow-sm menu-card" role="button" data-bs-toggle="modal" data-bs-target="#menuModal{{ menu.numMenu }}">
+      {% if menu.image %}
+        <div class="position-relative" style="height:250px">
+          <img src="{{ menu.image.url }}" class="card-img-top h-100 w-100" style="object-fit:cover;" alt="{{ menu.nom }}">
+          <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 px-3 py-2">{{ menu.prix }} FCFA</span>
+        </div>
+      {% endif %}
+      <div class="card-body" style="background-color: #0f172a">
+        <h5 class="card-title text-warning fw-bold">{{ menu.nom }}</h5>
+        <p class="card-text small text-light">{{ menu.description|truncatewords:8 }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal fade" id="menuModal{{ menu.numMenu }}" tabindex="-1" aria-labelledby="menuModalLabel{{ menu.numMenu }}" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content" style="background-color: #0f172a">
+        {% if menu.image %}
+          <img src="{{ menu.image.url }}" class="img-fluid rounded-top" alt="{{ menu.nom }}">
+        {% endif %}
+        <div class="modal-body text-center text-light">
+          <h4 class="fw-bold text-warning">{{ menu.nom }}</h4>
+          <p>{{ menu.description }}</p>
+          <p class="fw-bold text-warning">Prix : {{ menu.prix }} FCFA</p>
+          <div class="d-flex justify-content-center align-items-center gap-3 my-3">
+            <button class="btn btn-sm btn-outline-warning" onclick="changerQuantite({{ menu.numMenu }}, 'moins')">−</button>
+            <span id="quantite-{{ menu.numMenu }}">1</span>
+            <button class="btn btn-sm btn-outline-warning" onclick="changerQuantite({{ menu.numMenu }}, 'plus')">+</button>
+          </div>
+          <div class="d-flex justify-content-center gap-2">
+            <button class="btn btn-outline-warning" onclick="ajouterAvecQuantite({{ menu.numMenu }})">
+              🛒 Ajouter au Panier
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="text-white">Aucun menu trouvé dans cette catégorie.</div>
+{% endfor %}

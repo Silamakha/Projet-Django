@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-5">
+  <a href="{% url 'ajouter_menu' %}" class="btn btn-outline-light mb-4">
+     <i class="bi bi-arrow-left"></i> Retour
+  </a>
+
+  <div class="card shadow p-4">
+    <div class="row">
+      <div class="col-md-4">
+        {% if menu.image %}
+          <img src="{{ menu.image.url }}" alt="{{ menu.nom }}"
+               class="img-fluid rounded mb-4" 
+               style="max-height: 400px; object-fit: cover">
+        {% else %}
+          <img src="https://via.placeholder.com/400x400?text=Pas+de+photo" 
+               alt="Pas de photo" 
+               class="img-fluid rounded mb-4" 
+               style="max-height: 400px; object-fit: cover">
+        {% endif %}
+      </div>
+
+      <div class="col-md-8">
+        <h2 class="text-warning mb-4">{{ menu.nom }}</h2>
+
+        <ul class="list-group mb-4">
+          <li class="list-group-item"><strong>Catégorie :</strong> {{ menu.numCat.nom }}</li>
+          <li class="list-group-item"><strong>Prix :</strong> {{ menu.prix }} FCFA</li>
+          {% if menu.description %}
+            <li class="list-group-item"><strong>Description :</strong> {{ menu.description }}</li>
+          {% endif %}
+          {% if menu.ingredient %}
+            <li class="list-group-item"><strong>Ingrédients :</strong> {{ menu.ingredient }}</li>
+          {% endif %}
+          {% if menu.temps_preparation %}
+            <li class="list-group-item"><strong>Temps de préparation :</strong> {{ menu.temps_preparation }} minutes</li>
+          {% endif %}
+          {% if menu.popularite %}
+            <li class="list-group-item"><strong>Popularité :</strong> {{ menu.popularite }}/5</li>
+          {% endif %}
+        </ul>
+
+        <a href="{% url 'ajouter_menu' %}" class="btn btn-warning">
+          Retour au menu
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

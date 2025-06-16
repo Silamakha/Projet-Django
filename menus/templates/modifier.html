@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-4">
+  <a href="{% url 'ajouter_menu' %}" class="btn btn-outline-light mb-3">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+
+  <div class="row align-items-center">
+    <!-- Photo du menu -->
+    <div class="col-md-4">
+      {% if menu.image %}
+        <img src="{{ menu.image.url }}" alt="{{ menu.nom }}" 
+             class="img-fluid rounded shadow" 
+             style="max-height: 250px; object-fit: cover">
+      {% else %}
+        <img src="https://via.placeholder.com/250x250?text=Pas+de+photo" alt="Pas de photo" 
+             class="img-fluid rounded shadow" 
+             style="max-height: 250px; object-fit: cover">
+      {% endif %}
+    </div>
+
+    <!-- Formulaire -->
+    <div class="col-md-8">
+      <h2 class="text-warning mb-3">Modifier Menu</h2>
+      <form method="post" enctype="multipart/form-data" class="p-3 bg-light rounded shadow">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-warning w-100 mt-2">Mettre à jour</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
