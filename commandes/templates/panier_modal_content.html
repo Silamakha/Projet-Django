@@ -1,5 +1,7 @@
 <div class="modal-header bg-light border-0">
-  <h5 class="modal-title fw-bold text-dark">🛒 Mon Panier</h5>
+  <h5 class="modal-title fw-bold text-dark">
+    <i class="bi bi-cart-fill me-2"></i>Mon Panier
+  </h5>
   <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
 </div>
 
@@ -22,7 +24,9 @@
               {% if ligne.menu.image %}
                 <img src="{{ ligne.menu.image.url }}" alt="{{ ligne.menu.nom }}" class="rounded" width="60" height="60" style="object-fit: cover;">
               {% else %}
-                <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" style="width:60px; height:60px;">🧾</div>
+                <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" style="width:60px; height:60px;">
+                  <i class="bi bi-card-text"></i>
+                </div>
               {% endif %}
               <div>
                 <div class="fw-semibold text-warning">{{ ligne.menu.nom }}</div>
@@ -33,7 +37,6 @@
               <div class="d-flex align-items-center gap-2">
                 <button class="btn btn-sm btn-outline-warning" onclick="modifierQuantite({{ ligne.menu.numMenu }}, 'moins')">−</button>
                 <span id="quantite-{{ ligne.menu.numMenu }}">{{ ligne.quantite }}</span>
-
                 <button class="btn btn-sm btn-outline-warning" onclick="modifierQuantite({{ ligne.menu.numMenu }}, 'plus')">+</button>
               </div>
             </td>
@@ -41,7 +44,9 @@
               <span id="sous-total-{{ ligne.menu.numMenu }}">{{ ligne.sous_total }} FCFA</span>
             </td>
             <td>
-              <button onclick="supprimerMenu({{ ligne.menu.numMenu }})" class="btn btn-sm btn-outline-danger">🗑</button>
+              <button onclick="supprimerMenu({{ ligne.menu.numMenu }})" class="btn btn-sm btn-outline-danger" aria-label="Supprimer">
+                <i class="bi bi-trash"></i>
+              </button>
             </td>
           </tr>
           {% endfor %}
@@ -56,20 +61,26 @@
     </div>
 
     <div class="text-end my-3">
-      <a href="{% url 'vider_panier' %}" class="btn btn-outline-danger btn-sm">🗑 Vider le panier</a>
+      <a href="{% url 'vider_panier' %}" class="btn btn-outline-danger btn-sm">
+        <i class="bi bi-trash"></i> Vider le panier
+      </a>
     </div>
 
     <div class="text-end">
       {% if user.is_authenticated %}
-        <a href="{% url 'valider_commande' %}" class="btn btn-success">✅ Valider la commande</a>
+        <a href="{% url 'valider_commande' %}" class="btn btn-success">
+          <i class="bi bi-check-circle"></i> Valider la commande
+        </a>
       {% else %}
-        <a href="{% url 'login_view' %}?next={% url 'valider_commande' %}" class="btn btn-warning">Passer la commande</a>
+        <a href="{% url 'login_view' %}?next={% url 'valider_commande' %}" class="btn btn-warning">
+          Passer la commande
+        </a>
       {% endif %}
     </div>
 
   {% else %}
     <div class="text-center text-white py-4">
-      <i class="bi bi-bag-x fs-2 d-block"></i>
+      <i class="bi bi-bag-x fs-2 d-block mb-2"></i>
       <p>Votre panier est vide.</p>
     </div>
   {% endif %}

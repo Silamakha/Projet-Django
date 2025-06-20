@@ -1,5 +1,5 @@
 from django import forms
-from .models import Menu, Categorie
+from .models import Menu, Categorie, Avis
 
 class MenuForm(forms.ModelForm):
     class Meta:
@@ -25,3 +25,16 @@ class CategorieForm(forms.ModelForm):
         widgets = {
             'nom': forms.TextInput(attrs={'class': 'form-control'})
         }
+
+
+
+
+class AvisForm(forms.ModelForm):
+    class Meta:
+        model = Avis
+        fields = ['note', 'commentaire']
+        widgets = {
+            'note': forms.RadioSelect(choices=[(i, f"{i} ★") for i in range(1, 6)]),
+            'commentaire': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Laissez un commentaire...'}),
+        }
+

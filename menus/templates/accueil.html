@@ -3,7 +3,6 @@
 {% block title %}Bon appétit{% endblock %}
 
 {% block content %}
-
 {% if messages %}
   <div class="container mt-3">
     {% for message in messages %}
@@ -15,69 +14,144 @@
   </div>
 {% endif %}
 
+<style>
+  .categorie-wrapper {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  #categorieCarousel {
+    display: flex;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding-bottom: 5px;
+  }
+
+  #categorieCarousel::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+  }
+
+  #categorieCarousel a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .scroll-zone {
+    width: 39%;
+  }
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .hero-img {
+    height: 560px;
+    object-fit: cover;
+    filter: brightness(0.9);
+    transition: transform 1.5s ease-in-out, filter 0.8s ease-in-out;
+  }
+
+  .carousel-item.active .hero-img {
+    transform: scale(1.02);
+    filter: brightness(1);
+  }
+</style>
+
 <!-- HERO -->
-<div class="hero-section text-white d-flex flex-column justify-content-center align-items-center"
-     style='min-height: 560px; 
-        background: linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)), url({% static 'images/img.avif' %}) no-repeat center center / cover; 
-        width: 100vw; 
-        margin-left: calc(-50vw + 50%);'>
-
-  <h1 class="display-4 fw-bold">Bon Appétit</h1>
-  <p class="lead text-center">Bienvenue dans notre restaurant.<br/> Savourez des plats préparés avec soin et passion, dans une ambiance chaleureuse et accueillante.<br/> Bon appétit !</p>
-  <a href="#catalogue" class="btn btn-warning fw-bold mt-3"><i class="fas fa-arrow-down-long"></i>Voir le menu</a>
-
-  <div class="mt-5 d-flex justify-content-center gap-4 flex-wrap text-white ">
-    <div class="p-3 rounded text-white" style="background-color: rgba(189, 192, 187, 0.3); width: 300px">
-      <div class="d-flex align-items-center mb-2">
-         <i class="far fa-clock me-2 text-warning"></i>
-        <h5 class="mb-0">Heures d'ouverture</h5>
+<div class="position-relative text-white" style="min-height: 560px; width: 100vw; margin-left: calc(-50vw + 50%); overflow: hidden;">
+  <!-- Carousel -->
+  <div id="heroCarousel" class="carousel carousel-fade slide" data-bs-ride="carousel" data-bs-interval="6000">
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="{% static 'images/g4.jpeg' %}" class="d-block w-100 hero-img" alt="Image 1">
       </div>
-      <p class="mb-0 text-light">09h:00 - 23:00</p>
-    </div>
-
-    <div class="p-3 rounded" style="background-color: rgba(189, 192, 187, 0.3);width: 300px">
-      <div class="d-flex align-items-center mb-2">
-        <i class="fas fa-location-dot m-2 text-warning"></i>
-        <h5 class="mb-0">Adresse</h5>
+      <div class="carousel-item">
+        <img src="{% static 'images/g6.jpeg' %}" class="d-block w-100 hero-img" alt="Image 2">
       </div>
-      <p class="mb-0 text-light">Fann Bel Air</p>
+      <div class="carousel-item">
+        <img src="{% static 'images/img.avif' %}" class="d-block w-100 hero-img" alt="Image 3">
+      </div>
     </div>
+  </div>
 
-    <div class="p-3 rounded" style="background-color: rgba(189, 192, 187, 0.3);width: 300px">
+  <!-- Overlay de contenu -->
+  <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center text-center px-3"
+       style="background: rgba(0, 0, 0, 0.5); z-index: 2;">
+    <h1 class="display-3 fw-bold mb-3 animate__animated animate__fadeInDown">Évasion culinaire</h1>
+    <p class="lead mb-4 animate__animated animate__fadeInUp">
+      Bienvenue dans notre restaurant.<br/>
+      Savourez des plats préparés avec soin et passion.<br/>
+      Bon appétit !
+    </p>
+    <a href="#catalogue" class="btn btn-warning fw-bold btn-lg animate__animated animate__fadeInUp">
+      Voir le menu
+    </a>
+
+    <!-- Infos horaires / adresse / contact -->
+    <div class="mt-5 d-flex justify-content-center gap-4 flex-wrap text-white animate__animated animate__fadeInUp">
+      <div class="p-3 rounded" style="background-color: rgba(255, 255, 255, 0.15); width: 300px;">
         <div class="d-flex align-items-center mb-2">
-              <i class="fas fa-phone m-2 text-warning"></i>
-              <h5 class="mb-0">Contacts</h5>
+          <i class="far fa-clock me-2 text-warning"></i>
+          <h5 class="mb-0">Heures d'ouverture</h5>
         </div>
-      <p class="mb-0 text-light">33 848 25 35 / 77 118 34 38</p>
+        <p class="mb-0">09h00 - 23h00</p>
+      </div>
+
+      <div class="p-3 rounded" style="background-color: rgba(255, 255, 255, 0.15); width: 300px;">
+        <div class="d-flex align-items-center mb-2">
+          <i class="fas fa-location-dot me-2 text-warning"></i>
+          <h5 class="mb-0">Adresse</h5>
+        </div>
+        <p class="mb-0">Fann Bel Air</p>
+      </div>
+
+      <div class="p-3 rounded" style="background-color: rgba(255, 255, 255, 0.15); width: 300px;">
+        <div class="d-flex align-items-center mb-2">
+          <i class="fas fa-phone me-2 text-warning"></i>
+          <h5 class="mb-0">Contacts</h5>
+        </div>
+        <p class="mb-0">33 848 25 35 / 77 118 34 38</p>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- RECHERCHE -->
+<!-- Barre de recherche -->
 <div id="catalogue" class="container mt-5 mb-4">
-  <input id="search" type="text" oninput="filterMenus(this.value)" 
-         class="form-control w-50 shadow rounded-pill m-auto" 
+  <input id="search" type="text" oninput="filterMenus(this.value)"
+         class="form-control w-50 shadow rounded-pill m-auto"
          placeholder="Rechercher un menu...">
 </div>
 
-
-<!-- FILTRES -->
-<div class="d-flex justify-content-center flex-wrap gap-2 mb-4 ">
-  <a href="#catalogue" class="btn btn-outline-warning rounded-pill px-4 text-white" onclick="filterCategory(0)">Menu Principal</a>
-  {% for categorie in categories %}
-    <a href="#catalogue" class="btn btn-outline-warning rounded-pill px-4 text-white" onclick="filterCategory({{ categorie.numCat }})">
-      {{ categorie.nom }}
-    </a>
-  {% endfor %}
+<!-- Carrousel Catégories -->
+<div class="d-flex justify-content-center align-items-center gap-2 mb-4">
+  <button class="btn btn-warning" id="scrollLeft" type="button"><i class="fas fa-chevron-left"></i></button>
+  <div class="scroll-zone text-center">
+    <div id="categorieCarousel">
+      <a href="#catalogue" class="btn btn-outline-warning rounded-pill px-4 text-white" onclick="filterCategory(0)">Menu Principal</a>
+      {% for categorie in categories %}
+        <a href="#catalogue" class="btn btn-outline-warning rounded-pill px-4 text-white" onclick="filterCategory({{ categorie.numCat }})">
+          {{ categorie.nom }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  <button class="btn btn-warning" id="scrollRight" type="button"><i class="fas fa-chevron-right"></i></button>
 </div>
 
 <!-- MENUS -->
 <div class="container">
   <div id="menu-list" class="row row-cols-1 row-cols-md-3 g-4">
-    {% include 'menu_list.html' %}
-  </div>
-  <div class="text-center mt-4">
-    <button id="loadMoreBtn" class="btn btn-warning fw-bold px-4 py-2"><i class="fas fa-arrows-rotate"></i> Charger plus</button>
+    {% if mode_filtre %}
+      {% include 'menu_list.html' with menus=menus %}
+    {% else %}
+      {% for bloc in menus_par_categorie %}
+        {% include 'menu_list.html' with menus=bloc.menus %}
+      {% endfor %}
+    {% endif %}
   </div>
 </div>
 
@@ -88,19 +162,19 @@
     <div class="row justify-content-center g-4">
       <div class="col-md-4">
         <div class="card border-0 shadow-sm p-3">
-          <p class="fst-italic">"Les plats sont incroyables, savoureux et bien présentés !"</p>
+          <p class="fst-italic">Les plats sont incroyables, savoureux et bien présentés !</p>
           <p class="fw-bold">— Aïcha D.</p>
         </div>
       </div>
       <div class="col-md-4">
         <div class="card border-0 shadow-sm p-3">
-          <p class="fst-italic">"Un service chaleureux et une ambiance agréable."</p>
+          <p class="fst-italic">Un service chaleureux et une ambiance agréable.</p>
           <p class="fw-bold">— Mamadou S.</p>
         </div>
       </div>
       <div class="col-md-4">
         <div class="card border-0 shadow-sm p-3">
-          <p class="fst-italic">"Mon resto préféré à Dakar !"</p>
+          <p class="fst-italic">Mon resto préféré à Dakar !</p>
           <p class="fw-bold">— Fatou K.</p>
         </div>
       </div>
@@ -128,7 +202,37 @@
 <div class="bg-warning text-dark text-center py-5">
   <h3 class="fw-bold">Prêt à commander ?</h3>
   <p>Découvrez nos plats et passez commande dès maintenant !</p>
-  <a href="#catalogue" class="btn btn-dark fw-bold px-4 py-2 mt-2"><i class="fas fa-arrow-up-long"></i> Voir le menu</a>
+  <a href="#catalogue" class="btn btn-dark fw-bold px-4 py-2 mt-2">Voir le menu</a>
 </div>
 
+<!-- Scripts -->
+<script>
+  function filterMenus(text) {
+    text = text.toLowerCase();
+    document.querySelectorAll('.menu-item').forEach(function(item) {
+      const name = item.dataset.name;
+      item.style.display = name.includes(text) ? '' : 'none';
+    });
+  }
+</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("categorieCarousel");
+    const scrollLeftBtn = document.getElementById("scrollLeft");
+    const scrollRightBtn = document.getElementById("scrollRight");
+    const scrollAmount = 200;
+
+    function updateButtons() {
+      scrollLeftBtn.disabled = container.scrollLeft <= 0;
+      scrollRightBtn.disabled = container.scrollLeft + container.clientWidth >= container.scrollWidth - 5;
+    }
+
+    scrollLeftBtn.addEventListener("click", () => container.scrollBy({ left: -scrollAmount, behavior: 'smooth' }));
+    scrollRightBtn.addEventListener("click", () => container.scrollBy({ left: scrollAmount, behavior: 'smooth' }));
+
+    container.addEventListener("scroll", updateButtons);
+    updateButtons();
+  });
+</script>
 {% endblock %}

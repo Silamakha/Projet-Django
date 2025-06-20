@@ -62,19 +62,6 @@
   }
  
 
- /* #menu-list {
-  transition: all 0.7s ease;
-  transform: translateY(0);
-  filter: blur(0);
- opacity: 1;
-}
-
-#menu-list.changing {
-  transform: translateY(30px);
-  filter: blur(4px);
- opacity: 0;
-} */
-
 .menu-card {
   transition: all 0.3s ease;
 }
@@ -89,6 +76,7 @@
   animation: fadeUp 0.7s ease forwards;
 }
 
+
 @keyframes fadeUp {
   from {
     transform: translateY(30px);
@@ -101,5 +89,4 @@
     opacity: 1;
   }
 }
-
 

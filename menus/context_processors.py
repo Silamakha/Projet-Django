@@ -4,3 +4,4 @@ def categories_context(request):
     return {
         'categories': Categorie.objects.all()
     }
+

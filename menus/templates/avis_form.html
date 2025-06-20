@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Donner votre avis{% endblock %}
+
+{% block content %}
+
+<div class="container my-5">
+  <h2 class="text-warning"><i class="fas fa-star me-2"></i>Donner votre avis</h2>
+  <p class="text-muted">Menu : <strong>{{ menu.nom }}</strong></p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-warning mt-2">Envoyer l'avis</button>
+    <a href="{% url 'accueil' %}" class="btn btn-outline-secondary mt-2">Annuler</a>
+  </form>
+</div>
+{% endblock %}

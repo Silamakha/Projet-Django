@@ -1,24 +1,30 @@
+# ------------------------
+# IMPORTS
+# ------------------------
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from menus.models import Menu
-from .models import Commande, LigneCommande
-from comptes.decorators import client_required, gestionnaire_required
-from django.http import JsonResponse
-from django.template.loader import render_to_string
-from django.http import HttpResponse
+from django.core.mail import send_mail
 from django.core.paginator import Paginator
-from django.db.models import Count
+from django.http import JsonResponse, HttpResponse
+from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils.timezone import now
-from datetime import timedelta
+from django.db.models import Count, Sum, F, FloatField, ExpressionWrapper
+
+from .models import Commande, LigneCommande, Menu
+from comptes.models import Utilisateur
+from comptes.decorators import client_required, gestionnaire_required
 
 
-# ---- Partie Client ----
+# ------------------------
+# PARTIE CLIENT — PANIER
+# ------------------------
 
 def ajouter_au_panier(request, numMenu):
     menu = get_object_or_404(Menu, pk=numMenu)
     qte = int(request.GET.get('qte', 1))
-
     panier = request.session.get('panier', {})
     panier[str(numMenu)] = panier.get(str(numMenu), 0) + qte
     request.session['panier'] = panier
@@ -36,15 +42,13 @@ def panier_count_view(request):
     return JsonResponse({'count': count})
 
 
-
 def panier_contenu_ajax(request):
     panier = request.session.get('panier', {})
-    panier_contenu = []
-    total = 0
+    panier_contenu, total = [], 0
 
     for menu_id, quantite in panier.items():
         try:
-            menu = Menu.objects.get(pk=int(menu_id))
+            menu = Menu.objects.get(numMenu=int(menu_id))
             sous_total = menu.prix * quantite
             panier_contenu.append({
                 'menu': menu,
@@ -63,28 +67,6 @@ def panier_contenu_ajax(request):
     return HttpResponse(html)
 
 
-@login_required
-@client_required
-def valider_commande(request):
-    panier = request.session.get('panier', {})
-    if not panier:
-        messages.error(request, "Votre panier est vide.")
-        return redirect('accueil')
-
-    commande = Commande.objects.create(numUtil=request.user)
-
-
-    for menu_id, quantite in panier.items():
-        menu = get_object_or_404(Menu, pk=int(menu_id))
-        LigneCommande.objects.create(numcom=commande, numMenu=menu, quantite=quantite)
-
-    request.session['panier'] = {}
-    request.session.modified = True
-
-    messages.success(request, "Votre commande a été enregistrée avec succès.")
-    return redirect('suivi_commandes')
-
-
 def modifier_quantite_ajax(request, menu_id, action):
     panier = request.session.get('panier', {})
     menu_id = str(menu_id)
@@ -98,24 +80,23 @@ def modifier_quantite_ajax(request, menu_id, action):
         if panier[menu_id] > 1:
             panier[menu_id] -= 1
         else:
-            del panier[menu_id]  # Supprimer si quantité atteind 0
+            del panier[menu_id]
 
     request.session['panier'] = panier
     request.session.modified = True
 
-    # Recalculer la quantité, sous-total et total global
     quantite = panier.get(menu_id, 0)
 
     try:
-        menu = Menu.objects.get(pk=int(menu_id))
+        menu = Menu.objects.get(numMenu=int(menu_id))
         sous_total = float(menu.prix) * quantite
     except Menu.DoesNotExist:
         return JsonResponse({'error': 'Menu introuvable'}, status=404)
 
     total = sum(
-        Menu.objects.get(pk=int(k)).prix * v
+        Menu.objects.get(numMenu=int(k)).prix * v
         for k, v in panier.items()
-        if Menu.objects.filter(pk=int(k)).exists()
+        if Menu.objects.filter(numMenu=int(k)).exists()
     )
 
     return JsonResponse({
@@ -133,7 +114,7 @@ def supprimer_du_panier_ajax(request, menu_id):
         del panier[menu_id]
         request.session['panier'] = panier
 
-    total = sum(Menu.objects.get(pk=int(k)).prix * v for k, v in panier.items())
+    total = sum(Menu.objects.get(numMenu=int(k)).prix * v for k, v in panier.items())
 
     return JsonResponse({
         'success': True,
@@ -145,11 +126,43 @@ def vider_panier(request):
     request.session['panier'] = {}
     return redirect('accueil')
 
+
+# ------------------------
+# PARTIE CLIENT — COMMANDES
+# ------------------------
+
+@login_required
+@client_required
+def valider_commande(request):
+    panier = request.session.get('panier', {})
+    if not panier:
+        messages.error(request, "Votre panier est vide.")
+        return redirect('accueil')
+
+    commande = Commande.objects.create(numUtil=request.user)
+    for menu_id, quantite in panier.items():
+        menu = get_object_or_404(Menu, numMenu=int(menu_id))
+        LigneCommande.objects.create(numcom=commande, numMenu=menu, quantite=quantite)
+
+    request.session['panier'] = {}
+    request.session.modified = True
+
+    messages.success(request, "Votre commande a été enregistrée avec succès.")
+    return redirect('suivi_commandes')
+
+
 @login_required
 @client_required
 def suivi_commandes(request):
     commandes = Commande.objects.filter(numUtil=request.user).order_by('-dateCreation')
-    return render(request, 'suivi.html', {'commandes': commandes})
+    paginator = Paginator(commandes, 5)
+    page = request.GET.get('page')
+    page_obj = paginator.get_page(page)
+
+    return render(request, 'suivi.html', {
+        'commandes': commandes,
+        'page_obj': page_obj
+    })
 
 
 @login_required
@@ -164,89 +177,188 @@ def annuler_commande(request, commande_id):
     return redirect('suivi_commandes')
 
 
-# ---- Partie Gestionnaire ----
+@login_required
+def notifications_list_ajax(request):
+    commandes_pretes = Commande.objects.filter(numUtil=request.user, statut='prete').order_by('-dateCreation')
+    count = commandes_pretes.count()
+
+    html = ""
+    if commandes_pretes.exists():
+        for cmd in commandes_pretes:
+            html += f"""
+            <li>
+              <a href="{reverse('suivi_commandes')}" class="dropdown-item small text-dark">
+                <i class="fas fa-bell text-warning me-2"></i>
+                Commande {cmd.numcom} prête à être retirée.
+                <br><small class="text-muted">{cmd.dateCreation.strftime('%d/%m/%Y %H:%M')}</small>
+              </a>
+            </li>
+            """
+    else:
+        html += '<li class="dropdown-item small text-muted text-center">Aucune commande prête</li>'
+
+    return JsonResponse({"count": count, "html": html})
+
+
+# ------------------------
+#  PARTIE GESTIONNAIRE — COMMANDES
+# ------------------------
 
 @login_required
 @gestionnaire_required
 def gestion_commandes(request):
-    """Page de gestion des commandes avec pagination et statistiques."""
     commandes = Commande.objects.all().order_by('-dateCreation')
-
-    # Pagination
-    paginator = Paginator(commandes, 6)  # 6 par page
+    paginator = Paginator(commandes, 6)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
-    # Résumé des statuts
     stats = Commande.objects.values('statut').annotate(total=Count('statut'))
     stat_dict = {s['statut']: s['total'] for s in stats}
 
-    context = {
+    return render(request, 'gestion.html', {
         'page_obj': page_obj,
-        'stat_dict': stat_dict,
-    }
-    return render(request, 'gestion.html', context)
+        'stat_dict': stat_dict
+    })
 
 
 @login_required
 @gestionnaire_required
 def modifier_statut(request, commande_id, new_statut):
-    """Changer le statut d'une commande."""
     commande = get_object_or_404(Commande, numcom=commande_id)
+
     if new_statut in ['en_attente', 'en_preparation', 'prete', 'retiree', 'annulee']:
         commande.statut = new_statut
         commande.save()
+
+        if new_statut == 'prete':
+            try:
+                send_mail(
+                    subject='Votre commande est prête',
+                    message=f"Bonjour {commande.numUtil.prenom},\nVotre commande n°{commande.numcom} est prête à être retirée !",
+                    from_email='salimakhadrameimt@gmail.com',
+                    recipient_list=[commande.numUtil.email],
+                    fail_silently=False
+                )
+                messages.success(request, f"Une notification a été envoyée à {commande.numUtil.email}.")
+                commande.numUtil.last_notified = now()
+                commande.numUtil.save()
+            except Exception as e:
+                messages.error(request, f"Erreur lors de l’envoi de l’email : {e}")
+
     return redirect('gestion_commandes')
 
 
 @login_required
 @gestionnaire_required
 def detail_commande(request, numcom):
-    """Détails d'une seule commande."""
     cmd = get_object_or_404(Commande, pk=numcom)
     elements = cmd.lignes.all()
     return render(request, 'detail_commande.html', {
         'cmd': cmd,
-        'elements': elements,
+        'elements': elements
     })
+
+
+# ------------------------
+#  DASHBOARD GESTIONNAIRE
+# ------------------------
 
 @login_required
 @gestionnaire_required
 def dashboard_gestionnaire(request):
-    commandes = Commande.objects.all().order_by('-dateCreation')
+    from collections import defaultdict
 
-    # Pagination
-    paginator = Paginator(commandes, 5)  # 5 commandes par page
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+    total_revenue = LigneCommande.objects.aggregate(
+        total=Sum(ExpressionWrapper(F('quantite') * F('numMenu__prix'), output_field=FloatField()))
+    )['total'] or 0
 
-    # Stats
-    stats = Commande.objects.values('statut').annotate(total=Count('statut'))
-    stat_dict = {s['statut']: s['total'] for s in stats}
+    total_orders = Commande.objects.count()
+    average_cart = total_revenue / total_orders if total_orders > 0 else 0
 
-    # Graph data (7 derniers jours)
-    last_7_days = now() - timedelta(days=6)
-    daily = (
-        Commande.objects.filter(dateCreation__date__gte=last_7_days.date())
-        .extra(select={'day': "date(dateCreation)"})
-        .values('day')
-        .annotate(count=Count('numcom'))
-        .order_by('day')
-    )
-    graph_labels = [str(d['day']) for d in daily]
-    graph_values = [d['count'] for d in daily]
+    cancellations = Commande.objects.filter(statut='annulee').count()
+    cancellation_ratio = (cancellations / total_orders) * 100 if total_orders > 0 else 0
 
-    context = {
-        'page_obj': page_obj,
-        'stat_dict': stat_dict,
-        'graph_labels': graph_labels,
-        'graph_values': graph_values,
+    total_menu = Menu.objects.count()
+    total_clients = Commande.objects.values('numUtil').distinct().count()
+    total_commands = Commande.objects.count()
+
+    top_menu = LigneCommande.objects.values('numMenu__nom').annotate(total=Count('numMenu')).order_by('-total')[:10]
+    top_clients = Commande.objects.values('numUtil__email').annotate(total=Count('numcom')).order_by('-total')[:10]
+
+    orders_by_weekday_status = Commande.objects.extra(select={'weekday': "strftime('%w', dateCreation)"}).values('weekday', 'statut').annotate(total=Count('numcom')).order_by('weekday')
+    weekday_labels = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
+    data_by_status = defaultdict(lambda: [0] * 7)
+
+    for item in orders_by_weekday_status:
+        data_by_status[item['statut']][int(item['weekday'])] = item['total']
+
+    status_colors = {
+        'en_attente': 'rgba(255, 206, 86, 0.7)',
+        'en_preparation': 'rgba(54, 162, 235, 0.7)',
+        'prete': 'rgba(40, 167, 69, 0.7)',
+        'retiree': 'rgba(153, 102, 255, 0.7)',
+        'annulee': 'rgba(220, 53, 69, 0.7)',
     }
-    return render(request, 'dashboard.html', context)
 
+    datasets = [{
+        'label': statut,
+        'data': data_by_status[statut],
+        'backgroundColor': color,
+        'borderColor': color,
+        'borderWidth': 1
+    } for statut, color in status_colors.items()]
 
+    orders_by_month = Commande.objects.extra(select={'month': "strftime('%m', dateCreation)"}).values('month').annotate(total=Count('numcom')).order_by('-total')
+    months_labels = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
+    max_month_name = months_labels[int(orders_by_month[0]['month']) - 1] if orders_by_month else "Aucun"
 
+    total_per_day = [sum(values) for values in zip(*[d['data'] for d in datasets])]
 
+    monthly_revenue = LigneCommande.objects.extra(select={'month': "strftime('%m', dateCreation)"}).values('month').annotate(total=Sum(ExpressionWrapper(F('quantite') * F('numMenu__prix'), output_field=FloatField()))).order_by('month')
+    revenue_labels = []
+    revenue_values = []
 
+    for item in monthly_revenue:
+        month_index = int(item['month']) - 1
+        revenue_labels.append(months_labels[month_index])
+        revenue_values.append(round(item['total'], 2) if item['total'] else 0)
 
+    return render(request, 'dashboard.html', {
+        'total_revenue': total_revenue,
+        'average_cart': average_cart,
+        'cancellation_ratio': cancellation_ratio,
+        'total_menu': total_menu,
+        'total_clients': total_clients,
+        'total_commands': total_commands,
+        'top_menu': top_menu,
+        'top_clients': top_clients,
+        'weekday_labels': weekday_labels,
+        'datasets': datasets,
+        'max_month_name': max_month_name,
+        'total_per_day': total_per_day,
+        'revenue_labels': revenue_labels,
+        'revenue_values': revenue_values,
+    })
+    
 
+# ------------------------
+#  GESTION CLIENTS
+# ------------------------
+
+@login_required
+@gestionnaire_required
+def gestion_clients(request):
+    sort = request.GET.get('sort')  # "depense" ou "commandes"
+    clients = Utilisateur.objects.filter(role='client')
+
+    for client in clients:
+        orders = Commande.objects.filter(numUtil=client)
+        client.nombre_commandes = orders.count()
+        client.depense_total = sum([cmd.total() for cmd in orders])
+
+    if sort == "depense":
+        clients = sorted(clients, key=lambda x: x.depense_total, reverse=True)
+    elif sort == "commandes":
+        clients = sorted(clients, key=lambda x: x.nombre_commandes, reverse=True)
+
+    return render(request, 'clients.html', {"clients": clients, "sort": sort})

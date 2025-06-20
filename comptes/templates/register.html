@@ -1,12 +1,25 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block title %}Créer un compte{% endblock %}
 
 {% block content %}
 
+{% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
 <div class="register-section">
-  <div class="form-wrapper">
-    <div class="return-link">
+  <div class="form-wrapper mx-auto" style="max-width: 400px;">
+
+    <div class="return-link mb-4">
       <a href="{% url 'accueil' %}" class="btn btn-outline-light">
         <i class="bi bi-arrow-left"></i> Retour au Restaurant
       </a>
@@ -17,41 +30,32 @@
     </div>
 
     <h2 class="text-center mb-4 fw-bold">Créer un compte</h2>
-    {% if messages %}
-  <div class="container mt-3">
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
-    <form method="POST">
+
+    <form method="POST" novalidate>
       {% csrf_token %}
 
-      <div class="form-floating mb-2 text-start">
-        <input type="text" name="prenom" class="form-control" id="prenom" placeholder="Prénom" required>
+      <div class="form-floating mb-3 text-start">
+        <input type="text" name="prenom" id="prenom" class="form-control" placeholder="Prénom" required>
         <label for="prenom">Prénom</label>
       </div>
 
-      <div class="form-floating mb-2 text-start">
-        <input type="text" name="nom" class="form-control" id="nom" placeholder="Nom" required>
+      <div class="form-floating mb-3 text-start">
+        <input type="text" name="nom" id="nom" class="form-control" placeholder="Nom" required>
         <label for="nom">Nom</label>
       </div>
 
-      <div class="form-floating mb-2 text-start">
-        <input type="text" name="tel" class="form-control" id="tel" placeholder="Téléphone" required>
+      <div class="form-floating mb-3 text-start">
+        <input type="text" name="tel" id="tel" class="form-control" placeholder="Téléphone" required>
         <label for="tel">Téléphone</label>
       </div>
 
-      <div class="form-floating mb-2 text-start">
-        <input type="email" name="email" class="form-control" id="email" placeholder="Email" required>
+      <div class="form-floating mb-3 text-start">
+        <input type="email" name="email" id="email" class="form-control" placeholder="Adresse e-mail" required>
         <label for="email">Adresse e-mail</label>
       </div>
 
-      <div class="form-floating mb-3 text-start">
-        <input type="password" name="mot_de_passe" class="form-control" id="mot_de_passe" placeholder="Mot de passe" required>
+      <div class="form-floating mb-4 text-start">
+        <input type="password" name="mot_de_passe" id="mot_de_passe" class="form-control" placeholder="Mot de passe" required>
         <label for="mot_de_passe">Mot de passe</label>
       </div>
 
@@ -64,6 +68,8 @@
       Vous avez déjà un compte ?
       <a href="{% url 'login_view' %}" class="text-warning fw-bold">Se connecter</a>
     </p>
+
   </div>
 </div>
+
 {% endblock %}

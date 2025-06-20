@@ -5,180 +5,153 @@
   <meta charset="UTF-8">
   <title>{% block title %}Bon Appétit{% endblock %}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Bootstrap CSS & Icons -->
+
+  <!-- CSS externes -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static '/css/styles.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+  <!-- Bootstrap CSS -->
+  <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> -->
+
+  <!-- JS externes -->
+  <script src="{% static 'js/scripts.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 </head>
+
 <body>
 
-<!-- Navbar -->
+<!-- ===== NAVBAR ===== -->
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
   <div class="container-fluid px-4">
-    <!-- Logo -->
-     {% if user.is_authenticated %}
-        {% if user.role == 'gestionnaire' %}
-    <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'accueil_gestionnaire' %}">
-      <span class="fs-3">🍽</span>
-      <span class="ms-2">
-        <span class="text-warning">Bon</span>
-        <span class="text-danger">Appétit</span>
-      </span>
-    </a>
-        {% elif user.role == 'client' %}
-        <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'accueil' %}">
-      <span class="fs-3">🍽</span>
-      <span class="ms-2">
-        <span class="text-warning">Bon</span>
-        <span class="text-danger">Appétit</span>
-      </span>
-    </a>
-        {% endif %}
+    
+    <!-- LOGO -->
+    {% if user.is_authenticated %}
+      {% if user.role == 'gestionnaire' %}
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'accueil_gestionnaire' %}">
       {% else %}
-       <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'accueil' %}">
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'accueil' %}">
+      {% endif %}
+    {% else %}
+      <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'accueil' %}">
+    {% endif %}
       <span class="fs-3">🍽</span>
-      <span class="ms-2">
-        <span class="text-warning">Bon</span>
-        <span class="text-danger">Appétit</span>
-      </span>
+      <span class="ms-2"><span class="text-warning">Bon</span><span class="text-danger">Appétit</span></span>
     </a>
 
-    {% endif %}
+    <!-- MENU DROITE -->
+    <ul class="navbar-nav ms-auto d-flex flex-row align-items-center">
 
-    <!-- Liens à droite -->
-    <ul class="navbar-nav ms-auto align-items-center">
-
-        {% if user.is_authenticated %}
-        <li class="nav-item dropdown mx-2">
-          <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <div class="rounded-circle bg-warning text-white fw-bold d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
-              {{ user.first_name|default:user.email|first|upper }}
-            </div>
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-            <li>
-        <h6 class="dropdown-header">{{ user.get_full_name|default:user.email }}</h6>
-      </li>
-      
-
-      {% if user.role == 'client' %}
-
-        <li>
-        <a class="dropdown-item" href="{% url 'accueil' %}">
-          <i class="bi bi-house-door"></i> Accueil
+      {% if user.is_authenticated and user.role == 'client' %}
+      <!-- Cloche Notification -->
+      <li class="nav-item dropdown me-3 position-relative">
+        <a class="nav-link text-dark dropdown-toggle" href="javascript:void(0)" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="fas fa-bell fs-5"></i>
+          <span id="notif-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
         </a>
+        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="notifDropdown" style="width: 300px;" id="notif-list">
+          <li class="dropdown-header text-center text-warning fw-bold">Notifications</li>
+          <li class="text-center text-muted small">Chargement...</li>
+        </ul>
       </li>
-        <li>
-          <a class="dropdown-item" href="{% url 'suivi_commandes' %}">
-            <i class="bi bi-bag-check"></i> Mes commandes
-          </a>
-        </li>
-        <li>
-        <a class="dropdown-item" href="{% url 'parametres' %}">
-          <i class="bi bi-house-door"></i> Paramètre du compte
-        </a>
-      </li>
-
-      {% elif user.role == 'gestionnaire' %}
-        <li>
-          <a class="dropdown-item" href="{% url 'accueil_gestionnaire' %}">
-            <i class="bi bi-house-door"></i> Accueil
-          </a>
-        </li>
-        <li>
-          <a class="dropdown-item" href="">
-            <i class="bi bi-list-ul"></i> Gérer les catégories
-          </a>
-        </li>
-        <li>
-          <a class="dropdown-item" href="{% url 'ajouter_menu' %}">
-            <i class="bi bi-cup-straw"></i> Gérer les menus
-          </a>
-        </li>
-        <li>
-          <a class="dropdown-item" href="{% url 'gestion_commandes' %}">
-            <i class="bi bi-clipboard-data"></i> Gérer les commandes
-          </a>
-        </li>
-        <li>
-          <a class="dropdown-item" href="">
-            <i class="bi bi-people-fill"></i> Gérer les clients
-          </a>
-        </li>
-        <li>
-          <a class="dropdown-item" href="{% url 'dashboard_gestionnaire' %}">
-            <i class="bi bi-graph-up-arrow"></i> Statistiques
-          </a>
-        </li>
       {% endif %}
 
-
-      <li><hr class="dropdown-divider"></li>
-      <li>
-        <a class="dropdown-item text-danger" href="{% url 'logout_view' %}">
-          <i class="bi bi-box-arrow-right"></i> Déconnexion
+      {% if user.is_authenticated %}
+      <!-- Dropdown Utilisateur -->
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" data-bs-toggle="dropdown">
+          <div class="rounded-circle bg-warning text-white fw-bold d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+            {{ user.first_name|default:user.email|first|upper }}
+          </div>
         </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+          <li><h6 class="dropdown-header">{{ user.get_full_name|default:user.email }}</h6></li>
+
+          {% if user.role == 'client' %}
+            <li><a class="dropdown-item" href="{% url 'accueil' %}"><i class="bi bi-house-door"></i> Accueil</a></li>
+            <li><a class="dropdown-item" href="{% url 'suivi_commandes' %}"><i class="bi bi-bag-check"></i> Mes commandes</a></li>
+            <li><a class="dropdown-item" href="{% url 'parametres' %}"><i class="bi bi-gear"></i> Paramètres</a></li>
+          {% elif user.role == 'gestionnaire' %}
+            <li><a class="dropdown-item" href="{% url 'accueil_gestionnaire' %}"><i class="bi bi-house-door"></i> Accueil</a></li>
+            <li><a class="dropdown-item" href="{% url 'ajouter_categorie' %}"><i class="bi bi-list-ul"></i> Gérer les catégories</a></li>
+            <li><a class="dropdown-item" href="{% url 'ajouter_menu' %}"><i class="bi bi-cup-straw"></i> Gérer les menus</a></li>
+            <li><a class="dropdown-item" href="{% url 'gestion_commandes' %}"><i class="bi bi-clipboard-data"></i> Gérer les commandes</a></li>
+            <li><a class="dropdown-item" href="{% url 'gestion_clients' %}"><i class="bi bi-people-fill"></i> Gérer les clients</a></li>
+            <li><a class="dropdown-item" href="{% url 'dashboard_gestionnaire' %}"><i class="bi bi-graph-up-arrow"></i> Statistiques</a></li>
+          {% endif %}
+
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="{% url 'logout_view' %}"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+        </ul>
       </li>
-    </ul>
-  </li>
-{% else %}
-  <li class="nav-item mx-2">
-    <a class="nav-link text-dark" href="{% url 'login_view' %}">
-      <i class="bi bi-person"></i> Se connecter
-    </a>
-  </li>
-  <li class="nav-item mx-2">
-    <a class="nav-link text-dark" href="{% url 'register' %}">
-      <i class="bi bi-person-plus"></i> Créer un compte
-    </a>
-  </li>
-{% endif %}
+      {% else %}
+        <li class="nav-item mx-2"><a class="nav-link text-dark" href="{% url 'login_view' %}"><i class="bi bi-person"></i> Se connecter</a></li>
+        <li class="nav-item mx-2"><a class="nav-link text-dark" href="{% url 'register' %}"><i class="bi bi-person-plus"></i> Créer un compte</a></li>
+      {% endif %}
 
-
-
-  {% if user.is_authenticated %}
-    {% if user.role == 'client' %}
-      <!-- Panier -->
-      <li class="nav-item mx-2 position-relative">
-        <a class="nav-link text-dark" href="#" data-bs-toggle="modal" data-bs-target="#panierModal">
-          <i class="bi bi-cart3"></i> Panier
+      {% if not user.is_authenticated or user.role == 'client' %}
+      <!-- Panier Modal -->
+      <li class="nav-item ms-3 position-relative">
+        <a class="nav-link text-dark" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#panierModal">
+          <i class="bi bi-cart3 fs-5"></i>
           <span id="badge-panier" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {% if panier_count == 0 %}d-none{% endif %}">
             {{ panier_count|default:"0" }}
           </span>
-          </a>
-      </li>
-    {% endif %}
-  {% else %}
-  <li class="nav-item mx-2 position-relative">
-        <a class="nav-link text-dark" href="#" data-bs-toggle="modal" data-bs-target="#panierModal">
-          <i class="bi bi-cart3"></i> Panier
-          <span id="badge-panier" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {% if panier_count == 0 %}d-none{% endif %}">
-            {{ panier_count|default:"0" }}
-          </span>
-          
         </a>
       </li>
-    {% endif %}
+      {% endif %}
+
     </ul>
   </div>
 </nav>
 
-<!-- Contenu principal -->
+<!-- ===== CONTENU PRINCIPAL ===== -->
 {% block content %}{% endblock %}
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- Modal Panier -->
+<!-- ===== MODAL PANIER ===== -->
 <div class="modal fade" id="panierModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-body">
-      </div>
+      <div class="modal-body"></div>
     </div>
   </div>
 </div>
+
+<!-- ===== SCRIPTS JS ===== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Notifications AJAX
+  function chargerNotifications() {
+    fetch("{% url 'notifications_list_ajax' %}")
+      .then(response => response.json())
+      .then(data => {
+        const badge = document.getElementById('notif-badge');
+        const list = document.getElementById('notif-list');
+        list.innerHTML = `
+          <li class="dropdown-header text-center text-warning fw-bold">Notifications</li>
+          ${data.html}
+        `;
+        badge.textContent = data.count;
+        badge.classList.toggle('d-none', data.count === 0);
+      });
+  }
+
+  chargerNotifications();
+  setInterval(chargerNotifications, 30000);
+
+  // Empêcher le scroll vers le haut sur les liens modaux
+  document.querySelectorAll('[data-bs-toggle="modal"]').forEach(el => {
+    el.addEventListener('click', function(e) {
+      e.preventDefault();
+    });
+  });
+});
+</script>
+
 </body>
-<script src="{% static 'js/scripts.js' %}"></script>
 </html>

@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 # Create your models here.
 
@@ -29,4 +30,22 @@ class Menu(models.Model):
     class Meta:
         verbose_name = "Menu"
         verbose_name_plural = "Menus"
-        ordering = ['nom','prix','-dateCreation']
+
+class Avis(models.Model):
+    """Modèle pour les avis clients"""
+    numAvis = models.AutoField(primary_key=True)
+    numUtil = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='avis', db_column='numUtil')
+    numMenu = models.ForeignKey(Menu, on_delete=models.CASCADE, related_name='avis', db_column='numMenu')
+    commentaire = models.TextField()
+    note = models.IntegerField(choices=[(i, i) for i in range(1, 6)])  # Note de 1 à 5
+    dateCreation = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"Avis de {self.numUtil} sur {self.numMenu}"
+    
+    class Meta:
+        verbose_name = "Avis"
+        verbose_name_plural = "Avis"
+        unique_together = ['numUtil', 'numMenu']  # Un utilisateur ne peut donner qu'un avis par menu
+        ordering = ['-dateCreation']
+    

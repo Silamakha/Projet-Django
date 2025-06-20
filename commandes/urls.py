@@ -14,6 +14,7 @@ urlpatterns = [
     path('gestion/', views.gestion_commandes, name='gestion_commandes'),
     path('modifier_statut/<int:commande_id>/<str:new_statut>/', views.modifier_statut, name='modifier_statut'),
     path('dashboard/', views.dashboard_gestionnaire, name='dashboard_gestionnaire'),
+    path('clients/', views.gestion_clients, name='gestion_clients'),
     path('commande/<int:numcom>/', views.detail_commande, name='detail_commande'),
-
+    path('notifications/list/', views.notifications_list_ajax, name='notifications_list_ajax'),
 ]

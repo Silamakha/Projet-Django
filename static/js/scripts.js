@@ -72,27 +72,26 @@ function supprimerMenu(menuId) {
     });
 }
 
-
-  // Changer la quantité temporaire dans le modal des menus
-  const quantites = {};
-
-  function changerQuantite(menuId, action) {
-    if (!(menuId in quantites)) {
-      quantites[menuId] = 1;
+function changerQuantite(id, action) {
+    const qtyElem = document.querySelector("#quantite-" + id);
+    let qty = parseInt(qtyElem.textContent);
+    if (action === "plus") {
+        qty++;
+    } else if (action === "moins" && qty > 1) {
+        qty--;
     }
-    if (action === 'plus') {
-      quantites[menuId]++;
-    } else if (action === 'moins' && quantites[menuId] > 1) {
-      quantites[menuId]--;
-    }
-    document.getElementById(`quantite-${menuId}`).textContent = quantites[menuId];
-  }
-  
-  // Ajouter avec la quantité
+    qtyElem.textContent = qty;
+
+    // Mettre à jour le prix total
+    const priceElem = document.querySelector("#prix-total-" + id);
+    const unitPrice = parseInt(priceElem.dataset.prixUnitaire);
+    priceElem.textContent = "Prix : " + (unitPrice * qty) + " FCFA";
+}
+
+
   function ajouterAvecQuantite(menuId) {
-    const quantite = quantites[menuId] || 1;
-
-    fetch(`/commandes/ajouter/${menuId}/?qte=${quantite}`) 
+    const qty = parseInt(document.querySelector("#quantite-" + menuId).textContent);
+    fetch(`/commandes/ajouter/${menuId}/?qte=${qty}`) 
       .then(response => {
         if (response.ok) {
           updateBadgePanier();
@@ -101,23 +100,22 @@ function supprimerMenu(menuId) {
           const modal = bootstrap.Modal.getInstance(document.getElementById(`menuModal${menuId}`)); 
           if (modal) modal.hide();
 
-          // Pas besoin de recharger le panier, le modal sera chargé à l'ouverture
         }
       });
-  }
+}
 
 
-//   // Loading more menus
-//   document.addEventListener('DOMContentLoaded', function () {
-//     const btn = document.getElementById('loadMoreBtn'); 
-//     const hiddenItems = document.querySelectorAll('.menu-item.d-none'); 
-//     if (btn) {
-//       btn.addEventListener('click', () => {
-//         hiddenItems.forEach(item => item.classList.remove('d-none')); 
-//         btn.style.display = 'none';
-//       });
-//     }
-//   });
+  // // Loading more menus
+  // document.addEventListener('DOMContentLoaded', function () {
+  //   const btn = document.getElementById('loadMoreBtn'); 
+  //   const hiddenItems = document.querySelectorAll('.menu-item.d-none'); 
+  //   if (btn) {
+  //     btn.addEventListener('click', () => {
+  //       hiddenItems.forEach(item => item.classList.remove('d-none')); 
+  //       btn.style.display = 'none';
+  //     });
+  //   }
+  // });
 
 // document.addEventListener('DOMContentLoaded', () => {
 //   const loadBtn = document.getElementById('loadMoreBtn');
@@ -161,14 +159,7 @@ function filterCategory(id) {
 }
 
 
-  document.addEventListener('DOMContentLoaded', function () {
-    const btn = document.getElementById('loadMoreBtn');
-    const hiddenRows = document.querySelectorAll('.commande-item.d-none');
-    if (btn) {
-      btn.addEventListener('click', () => {
-        hiddenRows.forEach(row => row.classList.remove('d-none'));
-        btn.style.display = 'none';
-      });
-    }
-  });
+  
+
+
   

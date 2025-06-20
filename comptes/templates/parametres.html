@@ -1,12 +1,25 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block title %}Paramètres{% endblock %}
 
 {% block content %}
 
+{% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
 <div class="param-section">
-  <div class="form-wrapper">
-    <div class="return-link">
+  <div class="form-wrapper mx-auto" style="max-width: 400px;">
+
+    <div class="return-link mb-4">
       <a href="{% url 'accueil' %}" class="btn btn-outline-light">
         <i class="bi bi-arrow-left"></i> Retour au Restaurant
       </a>
@@ -18,42 +31,32 @@
 
     <h2 class="text-center mb-4 fw-bold">Paramètres du compte</h2>
 
-    {% if messages %}
-      <div class="container mt-3">
-        {% for message in messages %}
-          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    <form method="POST">
+    <form method="POST" novalidate>
       {% csrf_token %}
-      <div class="form-floating mb-2 text-dark">
+
+      <div class="form-floating mb-3 text-dark">
         <input type="email" name="email" id="email" class="form-control" placeholder="Adresse e-mail" value="{{ form.instance.email }}">
         <label for="email">Adresse e-mail</label>
       </div>
 
-      <div class="form-floating mb-2 text-dark">
+      <div class="form-floating mb-3 text-dark">
         <input type="text" name="tel" id="tel" class="form-control" placeholder="Téléphone" value="{{ form.instance.tel }}">
         <label for="tel">Téléphone</label>
       </div>
 
-      <h5 class="text-warning mt-4">Changer le mot de passe </h5>
+      <h5 class="text-warning mt-4 mb-3">Changer le mot de passe</h5>
 
-      <div class="form-floating mb-2 text-dark">
+      <div class="form-floating mb-3 text-dark">
         <input type="password" name="old_password" id="old_pass" class="form-control" placeholder="Ancien mot de passe">
         <label for="old_pass">Ancien mot de passe</label>
       </div>
 
-      <div class="form-floating mb-2 text-dark">
+      <div class="form-floating mb-3 text-dark">
         <input type="password" name="new_password1" id="new_pass1" class="form-control" placeholder="Nouveau mot de passe">
         <label for="new_pass1">Nouveau mot de passe</label>
       </div>
 
-      <div class="form-floating mb-2 text-dark">
+      <div class="form-floating mb-4 text-dark">
         <input type="password" name="new_password2" id="new_pass2" class="form-control" placeholder="Confirmer le mot de passe">
         <label for="new_pass2">Confirmer le mot de passe</label>
       </div>
@@ -62,6 +65,8 @@
         <i class="bi bi-arrow-up-circle"></i> Mettre à jour
       </button>
     </form>
+
   </div>
 </div>
+
 {% endblock %}
