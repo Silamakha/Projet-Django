@@ -34,7 +34,8 @@ class AvisForm(forms.ModelForm):
         model = Avis
         fields = ['note', 'commentaire']
         widgets = {
-            'note': forms.RadioSelect(choices=[(i, f"{i} ★") for i in range(1, 6)]),
-            'commentaire': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Laissez un commentaire...'}),
+            'note': forms.RadioSelect(choices=[(i, '') for i in range(1, 6)]),
+            'commentaire': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
         }
+
 

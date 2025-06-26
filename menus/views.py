@@ -64,14 +64,39 @@ def accueil(request):
     return render(request, 'accueil.html', context)
 
 
+# def filter_by_category(request, id):
+    
+#     if int(id) == 0:
+#         menus = Menu.objects.all()
+#     else:
+#         menus = Menu.objects.filter(numCat=id)
+
+#     return render(request, 'menu_list.html', {"menus": menus})
+
+# from django.db.models import Avg
+
 def filter_by_category(request, id):
     """Retourne le HTML des menus filtrés par catégorie."""
     if int(id) == 0:
-        menus = Menu.objects.all()
+        menus = Menu.objects.filter(disponibilite=True)
     else:
-        menus = Menu.objects.filter(numCat=id)
+        menus = Menu.objects.filter(numCat=id, disponibilite=True)
 
-    return render(request, 'menu_list.html', {"menus": menus})
+    # Ajout des moyennes d’avis
+    menus = menus.annotate(moyenne_avis=Avg('avis__note'))
+
+    # Menus commandés par l’utilisateur
+    menus_commandes = []
+    if request.user.is_authenticated:
+        menus_commandes = Menu.objects.filter(
+            lignecommande__numcom__numUtil=request.user
+        ).distinct()
+
+    return render(request, 'menu_list.html', {
+        "menus": menus,
+        "menus_commandes": menus_commandes  # pour les boutons d’avis
+    })
+
 
 
 @login_required

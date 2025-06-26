@@ -115,6 +115,7 @@ def parametres_utilisateur(request):
     })
 
 
+
 @login_required
 @gestionnaire_required
 def accueil_gestionnaire(request):

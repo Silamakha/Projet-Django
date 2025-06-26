@@ -2,16 +2,63 @@
 {% block title %}Donner votre avis{% endblock %}
 
 {% block content %}
-
 <div class="container my-5">
-  <h2 class="text-warning"><i class="fas fa-star me-2"></i>Donner votre avis</h2>
-  <p class="text-muted">Menu : <strong>{{ menu.nom }}</strong></p>
+  <div class="card shadow border-0">
+    <div class="card-header bg-warning text-white">
+      <h4 class="mb-0"><i class="fas fa-star me-2"></i> Donner votre avis</h4>
+    </div>
+    <div class="card-body">
+      <p class="text-muted mb-4">
+        Vous évaluez le menu : <strong class="text-dark">{{ menu.nom }}</strong>
+      </p>
 
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-warning mt-2">Envoyer l'avis</button>
-    <a href="{% url 'accueil' %}" class="btn btn-outline-secondary mt-2">Annuler</a>
-  </form>
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">Votre note :</label><br>
+          <div class="star-rating d-flex gap-1">
+            {% for i in "54321"|make_list %}
+              <input type="radio" name="note" value="{{ i }}" id="star{{ i }}" class="d-none" {% if form.note.value == i %}checked{% endif %}>
+              <label for="star{{ i }}" class="fs-4 text-warning" style="cursor:pointer;">
+                <i class="fa{% if form.note.value and form.note.value >= i %}s{% else %}r{% endif %} fa-star"></i>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          {{ form.commentaire.label_tag }}
+          {{ form.commentaire }}
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-warning">
+            <i class="fas fa-paper-plane"></i> Envoyer l'avis
+          </button>
+          <a href="{% url 'accueil' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-times"></i> Annuler
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
+
+<!-- Ajoute ce petit script pour activer les étoiles -->
+<script>
+  document.querySelectorAll('.star-rating label').forEach(label => {
+    label.addEventListener('mouseover', function () {
+      const starId = this.getAttribute('for').replace('star', '');
+      document.querySelectorAll('.star-rating label i').forEach(star => {
+        star.classList.remove('fas');
+        star.classList.add('far');
+      });
+      for (let i = 1; i <= starId; i++) {
+        const star = document.querySelector(`#star${i} ~ label i`);
+        if (star) star.classList.add('fas');
+      }
+    });
+  });
+</script>
 {% endblock %}

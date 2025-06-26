@@ -1,92 +1,76 @@
- body {
-    background-color: #0f172a;
-  }
-  html { scroll-behavior: smooth; 
-    scroll-padding-top: 80px;
-  }
+body {
+  background-color: #0f172a;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
 
+.register-section,
+.param-section {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.form-wrapper {
+  width: 100%;
+  max-width: 500px;
+  color: white;
+}
+.return-link {
+  margin-bottom: 20px;
+}
+@media (max-height: 600px) {
   .register-section {
-    min-height: calc(100vh - 70px); 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+    align-items: flex-start;
+    padding-top: 40px;
   }
+}
 
-  .form-wrapper {
-    width: 100%;
-    max-width: 500px;
-    color: white;
-  }
+.login-box {
+  background-color: #1e293b;
+  padding: 2rem;
+  border-radius: 1rem;
+  max-width: 440px;
+  margin: 3rem auto;
+  color: white;
+  margin-top: 130px;
+}
 
-  .return-link {
-    margin-bottom: 20px;
-  }
+.form-control {
+  background-color: #334155;
+  border: none;
+  color: white;
+}
+.form-control::placeholder {
+  color: #cbd5e1;
+}
 
-  @media (max-height: 600px) {
-    .register-section {
-      align-items: flex-start;
-      padding-top: 40px;
-    }
-  }
-
-   .param-section {
-    min-height: calc(100vh - 70px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-  
-
-  .login-box {
-    background-color: #1e293b;
-    padding: 2rem;
-    border-radius: 1rem;
-    max-width: 440px;
-    margin: 3rem auto;
-    color: white;
-    margin-top: 130px;
-  }
-  .form-control {
-    background-color: #334155;
-    border: none;
-    color: white;
-  }
-  .form-control::placeholder {
-    color: #cbd5e1;
-  }
-
-  .marge-gauche {
+.marge-gauche {
   margin-left: 20rem;
-  }
- 
+}
 
 .menu-card {
   transition: all 0.3s ease;
 }
-
 .menu-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 30px rgba(0,0,0,0.3); 
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
 }
 
-
+/* Nouvelle animation unique */
 .fade-up {
-  animation: fadeUp 0.7s ease forwards;
+  opacity: 0;
+  transform: translateY(30px);
+  filter: blur(4px);
+  will-change: transform, opacity;
+  transition: all 0.7s ease;
 }
 
-
-@keyframes fadeUp {
-  from {
-    transform: translateY(30px);
-    filter: blur(4px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    filter: blur(0);
-    opacity: 1;
-  }
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
 }
-

@@ -153,5 +153,144 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+
+<!-- <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const elements = document.querySelectorAll('.anim-fade');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          // Ajout du délai d’animation
+          entry.target.style.animationDelay = (index * 100) + 'ms';
+          entry.target.classList.add('fade-up');
+
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+
+    elements.forEach(el => observer.observe(el));
+  });
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const elements = document.querySelectorAll('.anim-fade');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = 'fadeUp 0.7s ease forwards';
+          entry.target.style.animationDelay = (index * 100) + 'ms';
+        } else {
+          // Reset animation pour permettre de rejouer
+          entry.target.style.animation = 'none';
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+
+    elements.forEach(el => observer.observe(el));
+  }); -->
+<!-- </script> -->
+<!-- <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const fadeElements = document.querySelectorAll('.fade-up');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target); // Retire si tu veux que ça s’anime qu’une fois
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+
+    fadeElements.forEach(el => observer.observe(el));
+  });
+</script> -->
+
+<!-- <script>
+  const observer = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  });
+</script> -->
+
+<!-- <script>
+  let observer;
+
+  function initFadeUpAnimations() {
+    // Créer un nouvel observer
+    observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          obs.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+
+    // Observer tous les éléments .fade-up
+    document.querySelectorAll(".fade-up").forEach(el => observer.observe(el));
+  }
+
+  document.addEventListener("DOMContentLoaded", initFadeUpAnimations);
+
+  function filterCategory(id) {
+    const url = id === 0 ? "/menus/par_categorie/0/" : `/menus/par_categorie/${id}/`;
+    fetch(url)
+      .then(response => response.text())
+      .then(html => {
+        const menuList = document.getElementById("menu-list");
+        menuList.innerHTML = html;
+
+        // Réinitialiser les animations sur les nouveaux éléments
+        initFadeUpAnimations();
+      })
+      .catch(err => console.error(err));
+  }
+</script> -->
+
+
+<!-- <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const fadeElems = document.querySelectorAll('.fade-up');
+
+    const showOnScroll = () => {
+      const triggerBottom = window.innerHeight * 0.9; // 90% du viewport en hauteur
+
+      fadeElems.forEach(elem => {
+        const elemTop = elem.getBoundingClientRect().top;
+
+        if (elemTop < triggerBottom) {
+          elem.classList.add('visible');
+        } else {
+          elem.classList.remove('visible');
+        }
+      });
+    };
+
+    window.addEventListener('scroll', showOnScroll);
+    showOnScroll(); // lancer une première fois au chargement
+  });
+</script> -->
+
+
 </body>
 </html>

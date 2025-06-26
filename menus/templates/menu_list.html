@@ -1,10 +1,14 @@
 {% for menu in menus %}
-  <div class="col menu-item" data-name="{{ menu.nom|lower }}">
+  <div class="col menu-item fade-up" data-name="{{ menu.nom|lower }}">
     <div class="card h-100 border-0 shadow-sm menu-card" role="button" data-bs-toggle="modal" data-bs-target="#menuModal{{ menu.numMenu }}">
       {% if menu.image %}
         <div class="position-relative" style="height:250px">
           <img src="{{ menu.image.url }}" class="card-img-top h-100 w-100" style="object-fit:cover;" alt="{{ menu.nom }}">
           <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 px-3 py-2">{{ menu.prix }} FCFA</span>
+        </div>
+      {% else %}
+        <div class="position-relative d-flex justify-content-center align-items-center text-white" style="height:250px; background-color: #1e293b;">
+          <p class="m-0 p-4">Aucune image</p>
         </div>
       {% endif %}
       <div class="card-body" style="background-color: #0f172a">
@@ -26,73 +30,67 @@
 
   <!-- Modal -->
   <div class="modal fade" id="menuModal{{ menu.numMenu }}" tabindex="-1" aria-labelledby="menuModalLabel{{ menu.numMenu }}" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
-    <div class="modal-content border-0 shadow-lg" style="background-color: #0f172a; border-radius: 1rem; overflow: hidden;">
-      
-      <!-- Image avec bouton de fermeture -->
-      {% if menu.image %}
-        <div class="position-relative">
-          <img src="{{ menu.image.url }}" class="img-fluid w-100" style="max-height: 300px; object-fit: cover;" alt="{{ menu.nom }}">
-          <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-      {% endif %}
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
+      <div class="modal-content border-0 shadow-lg" style="background-color: #0f172a; border-radius: 1rem; overflow: hidden;">
 
-      <div class="modal-body text-light px-4 py-3">
-        <h3 class="fw-bold text-warning text-center mb-3">{{ menu.nom }}</h3>
-        <p class="text-center mb-2">{{ menu.description }}</p>
-        <p id="prix-total-{{ menu.numMenu }}" class="text-warning text-center fw-semibold" data-prix-unitaire="{{ menu.prix }}">
-          Prix : {{ menu.prix }} FCFA
-        </p>
-
-        <!-- Quantité -->
-        <div class="d-flex justify-content-center align-items-center gap-3 my-3">
-          <button class="btn btn-outline-warning btn-sm rounded-pill" onclick="changerQuantite({{ menu.numMenu }}, 'moins')">−</button>
-          <span id="quantite-{{ menu.numMenu }}" class="fs-5">1</span>
-          <button class="btn btn-outline-warning btn-sm rounded-pill" onclick="changerQuantite({{ menu.numMenu }}, 'plus')">+</button>
-        </div>
-
-        <!-- Ajouter au panier -->
-        <div class="text-center my-3">
-          <button class="btn btn-warning rounded-pill px-4 fw-bold" onclick="ajouterAvecQuantite({{ menu.numMenu }})">
-            🛒 Ajouter au Panier
-          </button>
-        </div>
-
-        <!-- Avis -->
-        <hr class="text-secondary my-4">
-        <h5 class="text-warning">Avis clients</h5>
-        {% with avis_list=menu.avis.all|dictsortreversed:"dateCreation" %}
-          {% if avis_list %}
-            <div class="avis-list mb-2" style="max-height: 200px; overflow-y: auto;">
-              {% for avis in avis_list|slice:":3" %}
-                <div class="mb-3 border-bottom border-secondary pb-2">
-                  <strong class="text-white">{{ avis.numUtil.prenom }}</strong>
-                  <span class="text-white small">({{ avis.dateCreation|date:"d/m/Y" }})</span><br>
-                  {% for i in "12345"|make_list %}
-                    <i class="{% if i <= avis.note|stringformat:"d" %}fas{% else %}far{% endif %} fa-star text-warning small"></i>
-                  {% endfor %}
-                  <p class="mb-0 small text-light mt-1">{{ avis.commentaire }}</p>
-                </div>
-              {% endfor %}
-            </div>
-          {% else %}
-            <p class="text-muted small">Aucun avis pour ce menu.</p>
-          {% endif %}
-        {% endwith %}
-
-        <!-- Lien pour laisser un avis -->
-        {% if request.user.is_authenticated and menu in menus_commandes %}
-          <div class="text-center mt-3">
-            <a href="{% url 'laisser_avis' menu.numMenu %}" class="btn btn-outline-warning btn-sm rounded-pill">
-              ✍️ Laisser un avis
-            </a>
+        {% if menu.image %}
+          <div class="position-relative">
+            <img src="{{ menu.image.url }}" class="img-fluid w-100" style="max-height: 300px; object-fit: cover;" alt="{{ menu.nom }}">
+            <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
         {% endif %}
+
+        <div class="modal-body text-light px-4 py-3">
+          <h3 class="fw-bold text-warning text-center mb-3">{{ menu.nom }}</h3>
+          <p class="text-center mb-2">{{ menu.description }}</p>
+          <p id="prix-total-{{ menu.numMenu }}" class="text-warning text-center fw-semibold" data-prix-unitaire="{{ menu.prix }}">
+            Prix : {{ menu.prix }} FCFA
+          </p>
+
+          <div class="d-flex justify-content-center align-items-center gap-3 my-3">
+            <button class="btn btn-outline-warning btn-sm rounded-pill" onclick="changerQuantite({{ menu.numMenu }}, 'moins')">&minus;</button>
+            <span id="quantite-{{ menu.numMenu }}" class="fs-5">1</span>
+            <button class="btn btn-outline-warning btn-sm rounded-pill" onclick="changerQuantite({{ menu.numMenu }}, 'plus')">+</button>
+          </div>
+
+          <div class="text-center my-3">
+            <button class="btn btn-warning rounded-pill px-4 fw-bold" onclick="ajouterAvecQuantite({{ menu.numMenu }})">
+              🛒 Ajouter au Panier
+            </button>
+          </div>
+
+          <hr class="text-secondary my-4">
+          <h5 class="text-warning">Avis clients</h5>
+          {% with avis_list=menu.avis.all|dictsortreversed:"dateCreation" %}
+            {% if avis_list %}
+              <div class="avis-list mb-2" style="max-height: 200px; overflow-y: auto;">
+                {% for avis in avis_list|slice:":3" %}
+                  <div class="mb-3 border-bottom border-secondary pb-2">
+                    <strong class="text-white">{{ avis.numUtil.prenom }}</strong>
+                    <span class="text-white small">({{ avis.dateCreation|date:"d/m/Y" }})</span><br>
+                    {% for i in "12345"|make_list %}
+                      <i class="{% if i <= avis.note|stringformat:"d" %}fas{% else %}far{% endif %} fa-star text-warning small"></i>
+                    {% endfor %}
+                    <p class="mb-0 small text-light mt-1">{{ avis.commentaire }}</p>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-muted small">Aucun avis pour ce menu.</p>
+            {% endif %}
+          {% endwith %}
+
+          {% if request.user.is_authenticated and menu in menus_commandes %}
+            <div class="text-center mt-3">
+              <a href="{% url 'laisser_avis' menu.numMenu %}" class="btn btn-outline-warning btn-sm rounded-pill">
+                ✍️ Laisser un avis
+              </a>
+            </div>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>
-</div>
-
 {% empty %}
   <div class="text-white">Aucun menu trouvé dans cette catégorie.</div>
 {% endfor %}

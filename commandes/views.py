@@ -12,10 +12,14 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.timezone import now
 from django.db.models import Count, Sum, F, FloatField, ExpressionWrapper
+from django.db.models.functions import ExtractWeekDay, ExtractMonth
+from collections import defaultdict
+
 
 from .models import Commande, LigneCommande, Menu
 from comptes.models import Utilisateur
 from comptes.decorators import client_required, gestionnaire_required
+
 
 
 # ------------------------
@@ -263,11 +267,10 @@ def detail_commande(request, numcom):
 #  DASHBOARD GESTIONNAIRE
 # ------------------------
 
+
 @login_required
 @gestionnaire_required
 def dashboard_gestionnaire(request):
-    from collections import defaultdict
-
     total_revenue = LigneCommande.objects.aggregate(
         total=Sum(ExpressionWrapper(F('quantite') * F('numMenu__prix'), output_field=FloatField()))
     )['total'] or 0
@@ -280,17 +283,31 @@ def dashboard_gestionnaire(request):
 
     total_menu = Menu.objects.count()
     total_clients = Commande.objects.values('numUtil').distinct().count()
-    total_commands = Commande.objects.count()
+    total_commands = total_orders
 
-    top_menu = LigneCommande.objects.values('numMenu__nom').annotate(total=Count('numMenu')).order_by('-total')[:10]
-    top_clients = Commande.objects.values('numUtil__email').annotate(total=Count('numcom')).order_by('-total')[:10]
+    # Top 10 menus les plus commandés
+    top_menu = LigneCommande.objects.values('numMenu__nom').annotate(
+        total=Count('numMenu')
+    ).order_by('-total')[:10]
 
-    orders_by_weekday_status = Commande.objects.extra(select={'weekday': "strftime('%w', dateCreation)"}).values('weekday', 'statut').annotate(total=Count('numcom')).order_by('weekday')
+    # Top 10 clients les plus actifs
+    top_clients = Commande.objects.values('numUtil__email').annotate(
+        total=Count('numcom')
+    ).order_by('-total')[:10]
+
+    # Commandes par jour de la semaine et statut
+    orders_by_weekday_status = Commande.objects.annotate(
+        weekday=ExtractWeekDay('dateCreation')  # 1 = dimanche ... 7 = samedi
+    ).values('weekday', 'statut').annotate(
+        total=Count('numcom')
+    ).order_by('weekday')
+
     weekday_labels = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
     data_by_status = defaultdict(lambda: [0] * 7)
 
     for item in orders_by_weekday_status:
-        data_by_status[item['statut']][int(item['weekday'])] = item['total']
+        index = (item['weekday'] - 1) % 7  # Convertit 1=dimanche à index 0
+        data_by_status[item['statut']][index] = item['total']
 
     status_colors = {
         'en_attente': 'rgba(255, 206, 86, 0.7)',
@@ -308,20 +325,34 @@ def dashboard_gestionnaire(request):
         'borderWidth': 1
     } for statut, color in status_colors.items()]
 
-    orders_by_month = Commande.objects.extra(select={'month': "strftime('%m', dateCreation)"}).values('month').annotate(total=Count('numcom')).order_by('-total')
-    months_labels = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
+    # Commandes par mois
+    orders_by_month = Commande.objects.annotate(
+        month=ExtractMonth('dateCreation')
+    ).values('month').annotate(
+        total=Count('numcom')
+    ).order_by('month')
+
+    months_labels = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 
+                     'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
+
     max_month_name = months_labels[int(orders_by_month[0]['month']) - 1] if orders_by_month else "Aucun"
 
-    total_per_day = [sum(values) for values in zip(*[d['data'] for d in datasets])]
+    # Chiffre d'affaires par mois
+    monthly_revenue = LigneCommande.objects.annotate(
+        month=ExtractMonth('numcom__dateCreation')
+    ).values('month').annotate(
+        total=Sum(ExpressionWrapper(F('quantite') * F('numMenu__prix'), output_field=FloatField()))
+    ).order_by('month')
 
-    monthly_revenue = LigneCommande.objects.extra(select={'month': "strftime('%m', dateCreation)"}).values('month').annotate(total=Sum(ExpressionWrapper(F('quantite') * F('numMenu__prix'), output_field=FloatField()))).order_by('month')
     revenue_labels = []
     revenue_values = []
-
     for item in monthly_revenue:
-        month_index = int(item['month']) - 1
-        revenue_labels.append(months_labels[month_index])
+        index = int(item['month']) - 1
+        revenue_labels.append(months_labels[index])
         revenue_values.append(round(item['total'], 2) if item['total'] else 0)
+
+    # Total par jour (pour ligne cumulée par semaine)
+    total_per_day = [sum(values) for values in zip(*[d['data'] for d in datasets])]
 
     return render(request, 'dashboard.html', {
         'total_revenue': total_revenue,
@@ -339,6 +370,7 @@ def dashboard_gestionnaire(request):
         'revenue_labels': revenue_labels,
         'revenue_values': revenue_values,
     })
+
     
 
 # ------------------------

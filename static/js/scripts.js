@@ -140,23 +140,81 @@ function changerQuantite(id, action) {
   });
 
 
+// function filterCategory(id) {
+//   const url = id === 0 ? "/menus/par_categorie/0/" : `/menus/par_categorie/${id}/`;
+//   fetch(url)
+//     .then(response => response.text()) 
+//     .then(html => {
+//       const menuList = document.getElementById('menu-list');
+//       menuList.innerHTML = html;
+//       document.querySelectorAll('img').forEach(img => {
+//       img.onload = () => img.classList.add('fade-up');  // ajout animation à l'affichage
+//       img.onerror = () => console.warn("Erreur chargement image", img.src);
+//     });
+
+//       // appliquer la classe .fade-up sur chaque élément chargé
+//       menuList.querySelectorAll('.menu-item').forEach(item => {
+//         item.classList.add('fade-up');
+//       });
+
+//       // (Optionnel) tu peux lancer d’autres initializations, hover, etc.
+//     })
+//     .catch(err => console.error(err));  
+// }
+
 function filterCategory(id) {
   const url = id === 0 ? "/menus/par_categorie/0/" : `/menus/par_categorie/${id}/`;
   fetch(url)
-    .then(response => response.text()) 
+    .then(response => response.text())
     .then(html => {
       const menuList = document.getElementById('menu-list');
       menuList.innerHTML = html;
 
-      // appliquer la classe .fade-up sur chaque élément chargé
+      // Ajouter la classe fade-up directement aux éléments menu-item
       menuList.querySelectorAll('.menu-item').forEach(item => {
         item.classList.add('fade-up');
       });
 
-      // (Optionnel) tu peux lancer d’autres initializations, hover, etc.
+      // Ajouter fade-up aussi aux images déjà chargées
+      menuList.querySelectorAll('img').forEach(img => {
+        img.classList.add('fade-up');
+      });
+
+      // **Relancer la fonction d’animation d’apparition au scroll**
+      runFadeUpAnimation();
     })
-    .catch(err => console.error(err));  
+    .catch(err => console.error(err));
 }
+
+
+// Fonction pour déclencher l’animation fade-up au scroll
+function runFadeUpAnimation() {
+  const fadeElems = document.querySelectorAll('.fade-up');
+
+  const showOnScroll = () => {
+    const triggerBottom = window.innerHeight * 0.9;
+
+    fadeElems.forEach(elem => {
+      const elemTop = elem.getBoundingClientRect().top;
+
+      if (elemTop < triggerBottom) {
+        elem.classList.add('visible');
+      } else {
+        elem.classList.remove('visible');
+      }
+    });
+  };
+
+  window.removeEventListener('scroll', showOnScroll); // éviter doublons d’écouteurs
+  window.addEventListener('scroll', showOnScroll);
+  showOnScroll(); // lancer immédiatement
+}
+
+
+// Au chargement initial de la page, lancer l’animation pour les éléments déjà présents
+document.addEventListener('DOMContentLoaded', () => {
+  runFadeUpAnimation();
+});
 
 
   
