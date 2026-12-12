@@ -105,28 +105,6 @@ function changerQuantite(id, action) {
 }
 
 
-  // // Loading more menus
-  // document.addEventListener('DOMContentLoaded', function () {
-  //   const btn = document.getElementById('loadMoreBtn'); 
-  //   const hiddenItems = document.querySelectorAll('.menu-item.d-none'); 
-  //   if (btn) {
-  //     btn.addEventListener('click', () => {
-  //       hiddenItems.forEach(item => item.classList.remove('d-none')); 
-  //       btn.style.display = 'none';
-  //     });
-  //   }
-  // });
-
-// document.addEventListener('DOMContentLoaded', () => {
-//   const loadBtn = document.getElementById('loadMoreBtn');
-//   if (loadBtn) {
-//     loadBtn.addEventListener('click', () => {
-//       document.querySelectorAll('.menu-item.d-none').forEach(el => el.classList.remove('d-none'))
-//       loadBtn.style.display = 'none'
-//     })
-//   }
-// });
-
   // Hover menus
   document.querySelectorAll('.menu-card').forEach(card => {
     card.addEventListener('mouseenter', () => {
@@ -139,28 +117,6 @@ function changerQuantite(id, action) {
     });
   });
 
-
-// function filterCategory(id) {
-//   const url = id === 0 ? "/menus/par_categorie/0/" : `/menus/par_categorie/${id}/`;
-//   fetch(url)
-//     .then(response => response.text()) 
-//     .then(html => {
-//       const menuList = document.getElementById('menu-list');
-//       menuList.innerHTML = html;
-//       document.querySelectorAll('img').forEach(img => {
-//       img.onload = () => img.classList.add('fade-up');  // ajout animation à l'affichage
-//       img.onerror = () => console.warn("Erreur chargement image", img.src);
-//     });
-
-//       // appliquer la classe .fade-up sur chaque élément chargé
-//       menuList.querySelectorAll('.menu-item').forEach(item => {
-//         item.classList.add('fade-up');
-//       });
-
-//       // (Optionnel) tu peux lancer d’autres initializations, hover, etc.
-//     })
-//     .catch(err => console.error(err));  
-// }
 
 function filterCategory(id) {
   const url = id === 0 ? "/menus/par_categorie/0/" : `/menus/par_categorie/${id}/`;

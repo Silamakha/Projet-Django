@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environnements virtuels
+venv/
+.venv/
+env/
+
+# Base de donnees locale
+db.sqlite3
+*.sqlite3
+
+# Fichiers televerses par les utilisateurs
+# (retirer cette ligne si vous voulez garder les photos de demo dans le depot)
+media/
+
+# Configuration sensible
+.env
+*.env
+
+# Fichiers statiques collectes
+staticfiles/
+
+# Logs
+*.log
+
+# Editeurs et systeme
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

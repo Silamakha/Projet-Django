@@ -64,17 +64,6 @@ def accueil(request):
     return render(request, 'accueil.html', context)
 
 
-# def filter_by_category(request, id):
-    
-#     if int(id) == 0:
-#         menus = Menu.objects.all()
-#     else:
-#         menus = Menu.objects.filter(numCat=id)
-
-#     return render(request, 'menu_list.html', {"menus": menus})
-
-# from django.db.models import Avg
-
 def filter_by_category(request, id):
     """Retourne le HTML des menus filtrés par catégorie."""
     if int(id) == 0:
