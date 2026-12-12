@@ -33,7 +33,7 @@ Deux rôles sont gérés par le modèle utilisateur personnalisé : `client` et 
 |---|---|
 | Langage | Python 3 |
 | Framework | Django 5.2 |
-| Base de données | SQLite |
+| Base de données | SQLite | MySQL|
 | Frontend | HTML, CSS, JavaScript, Bootstrap 5.3, Bootstrap Icons, Chart.js (via CDN) |
 | Gestion des images | Pillow |
 | Notifications email | SMTP (Gmail) via `django.core.mail` |
@@ -63,7 +63,6 @@ bonappetit/
 
 ## Installation
 
-Prérequis : Python 3.10 ou plus récent.
 
 ```cmd
 git clone https://github.com/Silamakha/Projet-Django.git
@@ -72,7 +71,7 @@ cd Projet-Django\bonappetit
 python -m venv venv
 venv\Scripts\activate
 
-pip install "django==5.2.*" pillow
+pip install -r requirements.txt 
 
 python manage.py migrate
 python manage.py createsuperuser
@@ -119,4 +118,15 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 4. Le client reçoit une notification (écran et email) et vient retirer sa commande.
 
 ## Captures d'écran
-<img width="1891" height="3684" alt="Accueil" src="https://github.com/user-attachments/assets/f969fd9d-0061-4ef3-9fcc-3ce295148413" />
+<img width="2361" height="5247" alt="Capture d’écran_12-12-2026_13154_127 0 0 1" src="https://github.com/user-attachments/assets/3ecb2ee0-8f26-4748-a7cf-1c95b5697e91" />
+<img width="1895" height="886" alt="Capture d&#39;écran 2026-12-12 131121" src="https://github.com/user-attachments/assets/2a2b3bc7-0a10-4b3f-a191-e7a0bc0df98b" />
+<img width="1911" height="816" alt="Capture d&#39;écran 2026-12-12 131002" src="https://github.com/user-attachments/assets/d4ec48cf-2319-4714-ac4e-1dd396d33e65" />
+<img width="1900" height="908" alt="Capture d&#39;écran 2026-12-12 130329" src="https://github.com/user-attachments/assets/8e22eecc-7e36-4965-8404-b3ab38f418ed" />
+<img width="1882" height="876" alt="Capture d&#39;écran 2026-12-12 130353" src="https://github.com/user-attachments/assets/9390f3aa-7f70-46fd-9312-16c69d89fbcb" />
+<img width="2356" height="3853" alt="Capture d’écran_12-12-2026_13533_127 0 0 1" src="https://github.com/user-attachments/assets/f5bfea94-a3e9-4de0-b45f-1780497cab0a" />
+<img width="1893" height="912" alt="Capture d&#39;écran 2026-12-12 131714" src="https://github.com/user-attachments/assets/04f56432-5ec7-4bdd-921f-3b1f9cc3a262" />
+
+
+
+
+
